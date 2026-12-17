@@ -203,7 +203,11 @@ class Scanner(threading.Thread):
 
     def run(self):
         try:
-            self.root_dev = self.root_path.stat().st_dev
+            root_stat = self.root_path.stat()
+            if not stat.S_ISDIR(root_stat.st_mode):
+                self.callback(None)
+                return
+            self.root_dev = root_stat.st_dev
             root_node = FileNode(self.root_path, True)
             self._scan_dir(self.root_path, root_node)
             if not self.cancelled:
@@ -225,7 +229,7 @@ class Scanner(threading.Thread):
                 if i % 50 == 0:
                     self.update_callback(str(path))
 
-                child = FileNode(entry.path, entry.is_dir(), node)
+                child = FileNode(entry.path, entry.is_dir(follow_symlinks=False), node)
                 child.is_symlink = entry.is_symlink()
                 
                 try:

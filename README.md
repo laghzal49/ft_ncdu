@@ -7,7 +7,10 @@ desktop interface, or install both.
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/laghzal49/ft_ncdu/main/install.sh | bash
+git clone https://github.com/laghzal49/ft_ncdu.git
+cd ft_ncdu
+# Review install.sh and ft_ncdu/install.sh before running.
+bash install.sh
 ```
 
 The installer asks which interface to install before downloading dependencies
@@ -69,17 +72,35 @@ during installation.
 
 ## CLI
 
+Start with read-only commands using the installed TUI executable; the
+`ft_ncdu` alias can point to either interface.
+
 ```bash
-ft_ncdu --help
-ft_ncdu --report /path
-ft_ncdu --heal
-ft_ncdu --bootstrap
+ft_ncdu-tui --help
+ft_ncdu-tui --report /path
 clean42 --dry-run
 ```
 
-`--bootstrap` safely relocates Hugging Face, PyTorch, Triton, Whisper, Ollama,
-pip, uv, Node, Rust, Docker, and Flatpak data to goinfre storage. Conflicting
-source and destination data is preserved for manual review.
+`--heal` and `--bootstrap` modify files or links. Bootstrap attempts to move
+supported tool caches and data directories to goinfre and link them back; it
+reports conflicts for manual review. Cleanup presets can remove data, including
+unused Docker volumes. Check `--dry-run` output and verify paths before cleaning.
+
+## Build and verify
+
+The native build requires a C compiler, make and ncurses development headers
+(e.g. `libncurses-dev` on Debian/Ubuntu). The GUI needs Python with Tk support.
+
+```bash
+make
+bash -n install.sh && bash -n ft_ncdu/install.sh
+python3 -m py_compile ft_ncdu/scripts/ft_ncdu_gui.py
+python3 tests/test_gui_scanner.py
+```
+
+The scanner test uses a temporary tree and does not launch a window or touch
+user data. The portability workflow contains additional build and installer
+checks for Linux and macOS.
 
 ## Source Layout
 
